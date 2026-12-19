@@ -25,8 +25,7 @@ BugReports: https://github.com/bcallaway11/twfeweights/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports:
-    BMisc (>= 1.4.8),
-    caret,
+    BMisc (>= 1.4.12),
     fixest,
     ggplot2,
     stats,

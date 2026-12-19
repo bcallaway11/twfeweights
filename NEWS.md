@@ -31,8 +31,8 @@ First CRAN release.
   `mp_covariate_bal_summary_helper()`, `combine_twfe_weights_gt()`,
   `twfe_cov_bal_gt()` and `aipw_cov_bal_gt()`.
 * Fewer dependencies: dplyr, tidyr, magrittr, rlang and DRDID are no longer
-  required. caret is now required (rather than suggested), because
-  `implicit_twfe_weights()` needs it through BMisc.
+  required, and caret is no longer needed: `implicit_twfe_weights()` now
+  relies on BMisc (>= 1.4.12), which drops collinear covariates without it.
 * fix: `implicit_twfe_weights()` works without covariates (`xformula = ~1`
   or `NULL`). Previously this crashed R. Without covariates its weights now
   match `twfe_weights()`.
