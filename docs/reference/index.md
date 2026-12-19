@@ -34,20 +34,21 @@ weighting as reweighting estimators, with covariate balance.
 - [`summary(`*`<decomposed_twfe>`*`)`](https://bcallaway11.github.io/twfeweights/reference/summary.decomposed_twfe.md)
   : Summarize a TWFE decomposition
 - [`implicit_aipw_weights()`](https://bcallaway11.github.io/twfeweights/reference/implicit_aipw_weights.md)
-  : Implicit weights from AIPW or regression adjustment with staggered
-  adoption
+  : Implicit weights from AIPW, regression adjustment or IPW with
+  staggered adoption
 - [`aipw_cov_bal()`](https://bcallaway11.github.io/twfeweights/reference/aipw_cov_bal.md)
-  : Covariate balance from the implicit weights of AIPW or regression
-  adjustment
+  : Covariate balance from the implicit weights of AIPW, regression
+  adjustment or IPW
 - [`summary(`*`<decomposed_aipw>`*`)`](https://bcallaway11.github.io/twfeweights/reference/summary.decomposed_aipw.md)
-  : Summarize AIPW or regression adjustment weights
+  : Summarize AIPW, regression adjustment or IPW weights
 
 ## Plotting
 
 - [`ggtwfeweights()`](https://bcallaway11.github.io/twfeweights/reference/ggtwfeweights.md)
   : Plot implicit weights or covariate balance
 - [`ggtwfeweights(`*`<decomposed_aipw>`*`)`](https://bcallaway11.github.io/twfeweights/reference/ggtwfeweights.decomposed_aipw.md)
-  : Plot covariate balance for AIPW or regression adjustment weights
+  : Plot covariate balance for AIPW, regression adjustment or IPW
+  weights
 - [`ggtwfeweights(`*`<decomposed_twfe>`*`)`](https://bcallaway11.github.io/twfeweights/reference/ggtwfeweights.decomposed_twfe.md)
   : Plot covariate balance for TWFE or AIPW implicit weights
 - [`ggtwfeweights(`*`<mp_weights_obj>`*`)`](https://bcallaway11.github.io/twfeweights/reference/ggtwfeweights.mp_weights_obj.md)

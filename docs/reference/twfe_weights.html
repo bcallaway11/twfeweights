@@ -75,8 +75,9 @@ covariates.</p></dd>
 
 <dt id="arg-keep-untreated">keep_untreated<a class="anchor" aria-label="anchor" href="#arg-keep-untreated"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, keep rows for the never-treated
-group (whose weights and \(ATT(g,t)\) are zero) in the results. Default
-is <code>FALSE</code>.</p></dd>
+group in the results. Their \(ATT(g,t)\) are zero, but their TWFE
+weights generally are not (they sum to about zero), so they do not
+affect the weighted sum. Default is <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-weightsname">weightsname<a class="anchor" aria-label="anchor" href="#arg-weightsname"></a></dt>

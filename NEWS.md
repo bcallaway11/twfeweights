@@ -57,6 +57,19 @@ First CRAN release.
   ignored them, while the one for AIPW and regression adjustment included
   them. Results without sampling weights, and all AIPW and regression
   adjustment results, are unchanged.
+* fix: `implicit_aipw_weights()` no longer warns once per group-time cell
+  when `pscore_d_covs_formula` is left at its default.
+* fix: in `two_period_aipw_weights()` balance tables, covariates that are
+  only in the propensity score are now named `<var>_<first period>` like the
+  other covariates, and a covariate in both models is listed once.
+* Changes in covariates from `extra_balance_d_vars_formula` (with
+  `balance_d_vars_post = FALSE`) are now named `d_<var>` in balance tables,
+  matching the other differenced variables (previously `d<var>`).
+* Arguments passed through `...` that are not used now give a warning
+  instead of being silently ignored (e.g., `xformla`, the did package's name
+  for `xformula`).
+* `implicit_aipw_weights()` gains a `base_period` argument; only `"gmin1"`
+  is supported, matching `implicit_twfe_weights()`.
 * `twfe_weights()`, `attO_weights()` and `att_simple_weights()` now return
   their results visibly, so they print when called at the console.
 * `two_period_reg_weights()$est` is now an unnamed number.

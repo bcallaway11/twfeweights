@@ -7,7 +7,7 @@ Title: Package README
 Description: Source for README.md and the pkgdown home page: what the package
   does, installation, and one example per setting.
 Author: Brant Callaway
-Last update: 2026-11-24
+Last update: 2026-11-25
 Date created: 2023-05-30
 =============================================================================
 -->
@@ -25,9 +25,9 @@ into a single number. It covers two settings:
   Goodman-Bacon, 2021), and compare them with the weights behind the
   overall average treatment effects of Callaway and Sant’Anna (2021).
 - **Covariates.** Write TWFE regressions, augmented inverse probability
-  weighting (AIPW) and regression adjustment as reweighting estimators,
-  and check how well their implicit weights balance covariates (Caetano
-  and Callaway, 2026).
+  weighting (AIPW), regression adjustment and inverse probability
+  weighting (IPW) as reweighting estimators, and check how well their
+  implicit weights balance covariates (Caetano and Callaway, 2026).
 
 ## Installation
 
@@ -71,9 +71,10 @@ ggtwfeweights(tw)
 
 <img src="man/figures/README-unnamed-chunk-2-1.png" alt="" width="70%" />
 
-Some post-treatment cells get negative weight, and pre-treatment cells
-get non-zero weight. `attO_weights()` and `att_simple_weights()` give
-the weights behind $ATT^o$ and $ATT^{simple}$ for comparison.
+Post-treatment cells can get negative weight (here, the 2004 group in
+2007, its longest exposure), and pre-treatment cells get non-zero
+weight. `attO_weights()` and `att_simple_weights()` give the weights
+behind $ATT^o$ and $ATT^{simple}$ for comparison.
 
 ## Covariate balance
 

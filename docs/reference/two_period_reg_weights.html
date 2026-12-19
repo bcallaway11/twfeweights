@@ -141,7 +141,8 @@ be constant over time within each unit. Default <code>NULL</code> (unweighted).<
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Not used; allows the same arguments as <code><a href="https://bcallaway11.github.io/did/reference/att_gt.html" class="external-link">did::att_gt()</a></code>.</p></dd>
+<dd><p>Not used. Any arguments passed here are ignored, with a
+warning.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -150,7 +151,11 @@ be constant over time within each unit. Default <code>NULL</code> (unweighted).<
 <dd><p>the TWFE coefficient on the treatment indicator.</p></dd>
 
 <dt>weights</dt>
-<dd><p>the implicit regression weights, one per unit.</p></dd>
+<dd><p>the implicit weights, one per unit, in the order of
+<code>idname</code>. They include the sampling weights and are scaled to have
+mean one within the treated group and within the untreated group
+(for TWFE, this also flips the sign of the untreated weights), so
+that <code>mean(weights[D == 1] * dy[D == 1]) - mean(weights[D == 0] * dy[D == 0])</code> equals <code>est</code>.</p></dd>
 
 <dt>dy</dt>
 <dd><p>the change in the outcome for each unit.</p></dd>
@@ -159,19 +164,28 @@ be constant over time within each unit. Default <code>NULL</code> (unweighted).<
 <dd><p>the treatment indicator for each unit.</p></dd>
 
 <dt>cov_balance_df</dt>
-<dd><p>a data.frame with one row per variable (the
-change in the outcome first, then the covariates). Columns:
-<code>covariate</code>; unweighted and weighted means for the treated and
-untreated groups and their differences (<code>unweighted_treat</code>,
-<code>unweighted_untreat</code>, <code>unweighted_diff</code>, <code>weighted_treat</code>,
-<code>weighted_untreat</code>, <code>weighted_diff</code>); the pooled standard deviation
-<code>sd</code> (<code><a href="pooled_sd.html">pooled_sd()</a></code>); and unweighted and weighted versions of the
-log ratio of standard deviations (<code><a href="log_ratio_sd.html">log_ratio_sd()</a></code>) and the fraction
-of treated units with extreme values (<code><a href="frac_treated_extreme.html">frac_treated_extreme()</a></code>).</p></dd>
+<dd><p>a data.frame with one row per variable: the
+change in the outcome (<code>d_&lt;outcome&gt;</code>) first, then the covariates.
+Covariates in levels are named <code>&lt;var&gt;_&lt;first period&gt;</code>; changes in
+covariates in the model are <code>d_&lt;var&gt;</code>; for
+<code>extra_balance_d_vars_formula</code>, second-period levels are
+<code>&lt;var&gt;_&lt;second period&gt;</code> and changes are <code>d_&lt;var&gt;</code>. Time-invariant
+covariates keep their names. Columns: <code>covariate</code>; unweighted and
+weighted means for the treated and untreated groups and their
+differences (<code>unweighted_treat</code>, <code>unweighted_untreat</code>,
+<code>unweighted_diff</code>, <code>weighted_treat</code>, <code>weighted_untreat</code>,
+<code>weighted_diff</code>); the pooled standard deviation <code>sd</code>
+(<code><a href="pooled_sd.html">pooled_sd()</a></code>); unweighted and weighted log ratios of standard
+deviations (<code>unweighted_log_ratio_sd_diff</code>,
+<code>weighted_log_ratio_sd_diff</code>; <code><a href="log_ratio_sd.html">log_ratio_sd()</a></code>); and unweighted and
+weighted fractions of treated units with extreme values
+(<code>unweighted_frac_treated_extreme</code>,
+<code>weighted_frac_treated_extreme</code>; <code><a href="frac_treated_extreme.html">frac_treated_extreme()</a></code>).</p></dd>
 
 <dt>ess</dt>
 <dd><p>the effective sample size of the untreated group
-(<code><a href="effective_sample_size.html">effective_sample_size()</a></code>).</p></dd>
+(<code><a href="effective_sample_size.html">effective_sample_size()</a></code>), using the implicit weights times the
+sampling weights.</p></dd>
 
 
 </dl></div>
@@ -212,90 +226,8 @@ two periods.</p></div>
 <span class="r-in"><span>  yname <span class="op">=</span> <span class="st">"l_homicide"</span>, tname <span class="op">=</span> <span class="st">"year"</span>, idname <span class="op">=</span> <span class="st">"sid"</span>, gname <span class="op">=</span> <span class="st">"G"</span>,</span></span>
 <span class="r-in"><span>  xformula <span class="op">=</span> <span class="op">~</span> <span class="va">l_police</span> <span class="op">+</span> <span class="va">unemployrt</span>, data <span class="op">=</span> <span class="va">castle2</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::makeBalancedPanel' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'make_balanced_panel' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::rhs.vars' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'rhs_vars' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::rhs.vars' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'rhs_vars' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::rhs.vars' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'rhs_vars' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::rhs.vars' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'rhs_vars' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::rhs.vars' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'rhs_vars' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::rhs.vars' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'rhs_vars' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'BMisc::getWeightedDf' is deprecated.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> Use 'weighted_ecdf' instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See help("Deprecated")</span>
 <span class="r-in"><span><span class="va">tw</span><span class="op">$</span><span class="va">est</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        .D </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.1218008 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.1218008</span>
 <span class="r-in"><span><span class="co"># changes in the covariates are balanced; their 2000 levels are not</span></span></span>
 <span class="r-in"><span><span class="va">tw</span><span class="op">$</span><span class="va">cov_balance_df</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"covariate"</span>, <span class="st">"unweighted_diff"</span>, <span class="st">"weighted_diff"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         covariate unweighted_diff weighted_diff</span>

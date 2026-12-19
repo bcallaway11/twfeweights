@@ -29,8 +29,16 @@ The printed lines are: the TWFE coefficient (\verb{alpha twfe}); the
 decomposition without remainder terms (\verb{alpha decomp}); the part from
 post-treatment comparisons only (\verb{alpha post only}); the contribution of
 pre-treatment comparisons (\verb{pta violations bias}); the remainder terms;
-and an effective sample size for the comparison group that combines the
-per-cell effective sample sizes across post-treatment cells.
+and \code{ess}, an effective sample size for the comparison group.
+
+\code{ess} counts effective comparison unit-cells, following Caetano and
+Callaway (2026, Supplementary Appendix): the number of post-treatment
+\eqn{(g,t)} cells times the average, weighted by \code{alpha_weight}, of each
+cell's comparison-group effective sample size
+(\code{\link[=effective_sample_size]{effective_sample_size()}}). With equal implicit weights and no sampling
+weights, it equals the number of never-treated units times the number of
+post-treatment cells, so it can be much larger than the number of
+comparison units.
 }
 \examples{
 \dontshow{if (requireNamespace("causaldata", quietly = TRUE)) withAutoprint(\{ # examplesIf}

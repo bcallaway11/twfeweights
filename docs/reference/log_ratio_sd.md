@@ -69,5 +69,5 @@ set.seed(1)
 D <- rep(c(1, 0), times = c(20, 80))
 x <- rnorm(100, sd = 1 + D)
 log_ratio_sd(x, D) # about log(2)
-#> [1] -0.02304912
+#> [1] 0.7088126
 ```

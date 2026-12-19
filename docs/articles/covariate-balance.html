@@ -71,7 +71,7 @@ Title: Vignette: covariates and covariate balance
 Description: Implicit TWFE, AIPW and regression adjustment weights and covariate
 balance, two periods and staggered adoption (causaldata::castle).
 Author: Brant Callaway
-Last update: 2026-11-24
+Last update: 2026-11-25
 Date created: 2026-11-23
 =============================================================================
 -->
@@ -173,9 +173,14 @@ covariates that are not in the model.</p>
 <code>ess</code> element is the effective sample size of the comparison
 group under the implicit weights (see
 <code><a href="../reference/effective_sample_size.html">effective_sample_size()</a></code>): the more the weights are
-concentrated on a few units, the smaller it is. And
-<code>ggtwfeweights(..., plot_relative_to_target = TRUE)</code> shows
-whether the weights also move the treated group away from its own
+concentrated on a few units, the smaller it is. Out of 29 untreated
+states:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>TWFE <span class="op">=</span> <span class="va">tw</span><span class="op">$</span><span class="va">ess</span>, regression_adjustment <span class="op">=</span> <span class="va">ra</span><span class="op">$</span><span class="va">ess</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                  TWFE regression_adjustment </span></span>
+<span><span class="co">#&gt;              28.96760              24.28676</span></span></code></pre></div>
+<p>And <code>ggtwfeweights(..., plot_relative_to_target = TRUE)</code>
+shows whether the weights also move the treated group away from its own
 covariate distribution.</p>
 </div>
 </div>
@@ -185,7 +190,7 @@ covariate distribution.</p>
 <p>States adopted stand-your-ground laws in different years, so the full
 panel has staggered adoption. The group variable is now the first year a
 state is treated (0 if never treated in the sample).</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">castle</span><span class="op">$</span><span class="va">G</span> <span class="op">&lt;-</span> <span class="fu">BMisc</span><span class="fu">::</span><span class="fu"><a href="https://bcallaway11.github.io/BMisc/reference/get_group.html" class="external-link">get_group</a></span><span class="op">(</span><span class="va">castle</span>, <span class="st">"sid"</span>, tname <span class="op">=</span> <span class="st">"year"</span>, treatname <span class="op">=</span> <span class="st">"post"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">castle</span><span class="op">$</span><span class="va">G</span><span class="op">[</span><span class="va">castle</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="fl">2000</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -199,8 +204,8 @@ into weighted comparisons between each treated group and the
 never-treated group in each year. With
 <code>base_period = "gmin1"</code>, each comparison uses the year before
 the group was first treated as its base period, as in
-<code><a href="https://bcallaway11.github.io/did/reference/att_gt.html" class="external-link">did::att_gt()</a></code>.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code>did::att_gt(base_period = "universal")</code>.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">twm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/implicit_twfe_weights.html">implicit_twfe_weights</a></span><span class="op">(</span></span>
 <span>  yname <span class="op">=</span> <span class="st">"l_homicide"</span>, tname <span class="op">=</span> <span class="st">"year"</span>, idname <span class="op">=</span> <span class="st">"sid"</span>, gname <span class="op">=</span> <span class="st">"G"</span>,</span>
 <span>  xformula <span class="op">=</span> <span class="op">~</span> <span class="va">l_police</span> <span class="op">+</span> <span class="va">unemployrt</span>, base_period <span class="op">=</span> <span class="st">"gmin1"</span>, data <span class="op">=</span> <span class="va">castle</span></span>
@@ -217,8 +222,15 @@ the group was first treated as its base period, as in
 comparisons; <code>pta violations bias</code> is the part that comes
 from pre-treatment comparisons, which should be close to zero if
 parallel trends holds before treatment. Here most of the TWFE estimate
-comes from pre-treatment comparisons.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+comes from pre-treatment comparisons. <code>ess</code> counts effective
+comparison state-cells: the number of post-treatment cells times the
+average effective sample size of the comparison group in each cell (see
+<code><a href="../reference/summary.decomposed_twfe.html">?summary.decomposed_twfe</a></code>), so it is larger than the number
+of never-treated states. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> also returns the
+decomposition, one row per group and year, with groups and years
+numbered 1, 2, … (so group 7 is the states first treated in 2006); the
+post-treatment rows are:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">twm</span><span class="op">)</span></span>
 <span><span class="co">#&gt; alpha twfe:           0.0702 </span></span>
 <span><span class="co">#&gt; alpha decomp:         0.0701 </span></span>
@@ -227,14 +239,48 @@ comes from pre-treatment comparisons.</p>
 <span><span class="co">#&gt; remainders:           1e-04 </span></span>
 <span><span class="co">#&gt; ess:                  434.8558 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; summary of twfe decomposition</span></span></code></pre></div>
+<span><span class="co">#&gt; summary of twfe decomposition</span></span>
+<span><span class="va">s</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">post</span> <span class="op">==</span> <span class="fl">1</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;    group time.period post twfe_att_gt alpha_weight</span></span>
+<span><span class="co">#&gt; 7      7           7    1  0.21988867  0.021197934</span></span>
+<span><span class="co">#&gt; 8      7           8    1  0.29647683  0.012803579</span></span>
+<span><span class="co">#&gt; 9      7           9    1  0.26806902  0.010140467</span></span>
+<span><span class="co">#&gt; 10     7          10    1  0.26161811  0.008634515</span></span>
+<span><span class="co">#&gt; 11     7          11    1  0.23254743  0.007865982</span></span>
+<span><span class="co">#&gt; 19     8           8    1  0.05291384  0.202674445</span></span>
+<span><span class="co">#&gt; 20     8           9    1 -0.04494065  0.170326525</span></span>
+<span><span class="co">#&gt; 21     8          10    1  0.02096033  0.152686585</span></span>
+<span><span class="co">#&gt; 22     8          11    1 -0.01922117  0.144919050</span></span>
+<span><span class="co">#&gt; 31     9           9    1 -0.20997556  0.063956280</span></span>
+<span><span class="co">#&gt; 32     9          10    1  0.12288672  0.059049469</span></span>
+<span><span class="co">#&gt; 33     9          11    1  0.01162889  0.056685254</span></span>
+<span><span class="co">#&gt; 43    10          10    1  0.22395403  0.035259440</span></span>
+<span><span class="co">#&gt; 44    10          11    1  0.03311486  0.033870772</span></span>
+<span><span class="co">#&gt; 55    11          11    1 -0.21070216  0.019929701</span></span></code></pre></div>
 <p><code><a href="../reference/twfe_cov_bal.html">twfe_cov_bal()</a></code> adds balance statistics for any
-covariates, which are averaged over time within each state first. The
-summary and plot average them over post-treatment cells:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+covariates, which are averaged over time within each state first.
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> then reports them averaged over post-treatment
+cells (one row per covariate), and <code><a href="../reference/ggtwfeweights.html">ggtwfeweights()</a></code> plots
+the standardized differences:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">twm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/twfe_cov_bal.html">twfe_cov_bal</a></span><span class="op">(</span><span class="va">twm</span>, <span class="op">~</span> <span class="va">l_police</span> <span class="op">+</span> <span class="va">unemployrt</span> <span class="op">+</span> <span class="va">poverty</span> <span class="op">+</span> <span class="va">l_income</span><span class="op">)</span></span>
+<span><span class="va">bal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">twm</span><span class="op">)</span></span>
+<span><span class="co">#&gt; alpha twfe:           0.0702 </span></span>
+<span><span class="co">#&gt; alpha decomp:         0.0701 </span></span>
+<span><span class="co">#&gt; alpha post only:      0.0181 </span></span>
+<span><span class="co">#&gt; pta violations bias:  0.052 </span></span>
+<span><span class="co">#&gt; remainders:           1e-04 </span></span>
+<span><span class="co">#&gt; ess:                  434.8558 </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; summary of twfe covariate balance:</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">bal</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unweighted_diff"</span>, <span class="st">"weighted_diff"</span>, <span class="st">"sd"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                 unweighted_diff weighted_diff    sd</span></span>
+<span><span class="co">#&gt; mean_l_police             0.046         0.045 0.193</span></span>
+<span><span class="co">#&gt; mean_unemployrt           0.477         0.469 0.979</span></span>
+<span><span class="co">#&gt; mean_poverty              3.101         3.110 2.430</span></span>
+<span><span class="co">#&gt; mean_l_income            -0.163        -0.163 0.125</span></span>
 <span><span class="fu"><a href="../reference/ggtwfeweights.html">ggtwfeweights</a></span><span class="op">(</span><span class="va">twm</span><span class="op">)</span></span></code></pre></div>
-<p><img src="covariate-balance_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="576"></p>
+<p><img src="covariate-balance_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="576"></p>
 </div>
 <div class="section level3">
 <h3 id="regression-adjustment">Regression adjustment<a class="anchor" aria-label="anchor" href="#regression-adjustment"></a>
@@ -250,7 +296,7 @@ regression adjustment is a natural choice here. Covariates in
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">g-1</annotation></semantics></math>),
 as in <code><a href="https://bcallaway11.github.io/did/reference/att_gt.html" class="external-link">did::att_gt()</a></code>; <code>d_covs_formula</code> adds their
 change since the base period.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ram</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/implicit_aipw_weights.html">implicit_aipw_weights</a></span><span class="op">(</span></span>
 <span>  yname <span class="op">=</span> <span class="st">"l_homicide"</span>, tname <span class="op">=</span> <span class="st">"year"</span>, idname <span class="op">=</span> <span class="st">"sid"</span>, gname <span class="op">=</span> <span class="st">"G"</span>,</span>
 <span>  xformula <span class="op">=</span> <span class="op">~</span> <span class="va">l_police</span> <span class="op">+</span> <span class="va">unemployrt</span>, d_covs_formula <span class="op">=</span> <span class="op">~</span> <span class="va">l_police</span> <span class="op">+</span> <span class="va">unemployrt</span>,</span>
@@ -262,10 +308,21 @@ change since the base period.</p>
 <code><a href="https://bcallaway11.github.io/did/reference/att_gt.html" class="external-link">did::att_gt()</a></code> with the same covariates and
 <code>est_method = "reg"</code>, aggregated with
 <code>did::aggte(type = "group")</code>.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ram</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/aipw_cov_bal.html">aipw_cov_bal</a></span><span class="op">(</span><span class="va">ram</span>, <span class="op">~</span> <span class="va">l_police</span> <span class="op">+</span> <span class="va">unemployrt</span> <span class="op">+</span> <span class="va">poverty</span> <span class="op">+</span> <span class="va">l_income</span><span class="op">)</span></span>
+<span><span class="va">bal_ra</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">ram</span><span class="op">)</span></span>
+<span><span class="co">#&gt; overall att:            0.1051 </span></span>
+<span><span class="co">#&gt; ess:                    137.9935 </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; summary of aipw covariate balance:</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">bal_ra</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unweighted_diff"</span>, <span class="st">"weighted_diff"</span>, <span class="st">"sd"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                 unweighted_diff weighted_diff    sd</span></span>
+<span><span class="co">#&gt; mean_l_police             0.034         0.054 0.193</span></span>
+<span><span class="co">#&gt; mean_unemployrt           0.441         0.038 0.976</span></span>
+<span><span class="co">#&gt; mean_poverty              3.107         1.899 2.422</span></span>
+<span><span class="co">#&gt; mean_l_income            -0.167        -0.093 0.125</span></span>
 <span><span class="fu"><a href="../reference/ggtwfeweights.html">ggtwfeweights</a></span><span class="op">(</span><span class="va">ram</span><span class="op">)</span></span></code></pre></div>
-<p><img src="covariate-balance_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="576"></p>
+<p><img src="covariate-balance_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="576"></p>
 <p>Comparing the two balance plots shows which covariates each estimator
 balances, and how well. The same comparison with other covariates, in
 the outcome model or only in the balance check, is a way to see how

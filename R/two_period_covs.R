@@ -4,7 +4,7 @@
 #   and IPW) weights with two periods, plus covariate balance statistics and
 #   the balance plot.
 # Author: Brant Callaway
-# Last update: 2026-11-24
+# Last update: 2026-12-18
 # Date created: 2024-05-28
 # =============================================================================
 
@@ -22,6 +22,7 @@
 #' @return a `two_period_covs_obj` object that contains the elements
 #'  passed to the function
 #' @keywords internal
+#' @noRd
 two_period_covs_obj <- function(est,
                                 weights = NULL,
                                 dy = NULL,
@@ -86,25 +87,40 @@ two_period_covs_obj <- function(est,
 #' @param data A balanced panel data.frame in long format.
 #' @param weightsname Name of the column holding sampling weights, which must
 #'  be constant over time within each unit. Default `NULL` (unweighted).
-#' @param ... Not used; allows the same arguments as [did::att_gt()].
+#' @param ... Not used. Any arguments passed here are ignored, with a
+#'  warning.
 #'
 #' @return An object of class `two_period_covs_obj`: a list with
 #'  \describe{
 #'    \item{est}{the TWFE coefficient on the treatment indicator.}
-#'    \item{weights}{the implicit regression weights, one per unit.}
+#'    \item{weights}{the implicit weights, one per unit, in the order of
+#'      `idname`. They include the sampling weights and are scaled to have
+#'      mean one within the treated group and within the untreated group
+#'      (for TWFE, this also flips the sign of the untreated weights), so
+#'      that `mean(weights[D == 1] * dy[D == 1]) -
+#'      mean(weights[D == 0] * dy[D == 0])` equals `est`.}
 #'    \item{dy}{the change in the outcome for each unit.}
 #'    \item{D}{the treatment indicator for each unit.}
-#'    \item{cov_balance_df}{a data.frame with one row per variable (the
-#'      change in the outcome first, then the covariates). Columns:
-#'      `covariate`; unweighted and weighted means for the treated and
-#'      untreated groups and their differences (`unweighted_treat`,
-#'      `unweighted_untreat`, `unweighted_diff`, `weighted_treat`,
-#'      `weighted_untreat`, `weighted_diff`); the pooled standard deviation
-#'      `sd` ([pooled_sd()]); and unweighted and weighted versions of the
-#'      log ratio of standard deviations ([log_ratio_sd()]) and the fraction
-#'      of treated units with extreme values ([frac_treated_extreme()]).}
+#'    \item{cov_balance_df}{a data.frame with one row per variable: the
+#'      change in the outcome (`d_<outcome>`) first, then the covariates.
+#'      Covariates in levels are named `<var>_<first period>`; changes in
+#'      covariates in the model are `d_<var>`; for
+#'      `extra_balance_d_vars_formula`, second-period levels are
+#'      `<var>_<second period>` and changes are `d_<var>`. Time-invariant
+#'      covariates keep their names. Columns: `covariate`; unweighted and
+#'      weighted means for the treated and untreated groups and their
+#'      differences (`unweighted_treat`, `unweighted_untreat`,
+#'      `unweighted_diff`, `weighted_treat`, `weighted_untreat`,
+#'      `weighted_diff`); the pooled standard deviation `sd`
+#'      ([pooled_sd()]); unweighted and weighted log ratios of standard
+#'      deviations (`unweighted_log_ratio_sd_diff`,
+#'      `weighted_log_ratio_sd_diff`; [log_ratio_sd()]); and unweighted and
+#'      weighted fractions of treated units with extreme values
+#'      (`unweighted_frac_treated_extreme`,
+#'      `weighted_frac_treated_extreme`; [frac_treated_extreme()]).}
 #'    \item{ess}{the effective sample size of the untreated group
-#'      ([effective_sample_size()]).}
+#'      ([effective_sample_size()]), using the implicit weights times the
+#'      sampling weights.}
 #'  }
 #'
 #' @references
@@ -144,6 +160,7 @@ two_period_reg_weights <- function(yname,
                                    data,
                                    weightsname = NULL,
                                    ...) {
+  warn_unused_dots("two_period_reg_weights", ...)
   if (length(unique(data[, tname])) != 2) {
     stop(
       "two_period_reg_weights() requires exactly two time periods, but `", tname, "` has ",
@@ -277,7 +294,7 @@ two_period_reg_weights <- function(yname,
     } else {
       .df_wide_temp3 <- data[data[, tname] == maxT, BMisc::rhs_vars(extra_balance_d_vars_formula), drop = FALSE] -
         data[data[, tname] == minT, BMisc::rhs_vars(extra_balance_d_vars_formula), drop = FALSE]
-      colnames(.df_wide_temp3) <- paste0("d", BMisc::rhs_vars(extra_balance_d_vars_formula))
+      colnames(.df_wide_temp3) <- paste0("d_", BMisc::rhs_vars(extra_balance_d_vars_formula))
     }
     .df_wide_temp <- cbind.data.frame(.df_wide_temp, .df_wide_temp3)
   }
@@ -413,7 +430,7 @@ ggtwfeweights.two_period_covs_obj <- function(
   if (absolute_value) abs_func <- abs else abs_func <- identity
 
   if (plot_relative_to_target) {
-    # plot differences relative to the target population---the unweighted untreated
+    # plot differences relative to the target population---the unweighted treated
     cov_balance_df$unweighted_untreat_relative <- cov_balance_df$unweighted_untreat -
       cov_balance_df$unweighted_treat
     cov_balance_df$weighted_treat_relative <- cov_balance_df$weighted_treat -
@@ -494,13 +511,19 @@ stack_balance_cols <- function(cov_balance_df, cols) {
 #'      with `xformula = ~1`.
 #'  }
 #'  The implicit weights balance every covariate in the outcome model exactly
-#'  (levels and changes), unlike TWFE regression weights
-#'  ([two_period_reg_weights()]), which balance only the covariates that
-#'  enter the regression. Without `d_covs_formula`, the estimate equals
-#'  [did::att_gt()] with the same covariates (`est_method = "dr"`, `"reg"` or
-#'  `"ipw"`). Comparison units
-#'  with an estimated propensity score of 0.995 or more are trimmed, as in
-#'  DRDID.
+#'  (levels and changes). The difference from TWFE
+#'  ([two_period_reg_weights()]) is what can be in the model: a TWFE
+#'  regression includes time-varying covariates only through their changes,
+#'  so it does not balance their levels, whereas here levels and changes can
+#'  both enter the outcome model. Without `d_covs_formula`, the estimate
+#'  equals [did::att_gt()] with the same covariates (`est_method = "dr"`,
+#'  `"reg"` or `"ipw"`).
+#'
+#'  As in DRDID, comparison units with an estimated propensity score of
+#'  0.995 or more are trimmed when computing `est`. The returned `weights`,
+#'  the balance table and `ess` use all units, so with trimming the
+#'  weights do not exactly reproduce `est`; the function warns when this
+#'  happens.
 #'
 #' @inheritParams two_period_reg_weights
 #' @param xformula One-sided formula for covariates in the outcome model,
@@ -521,7 +544,9 @@ stack_balance_cols <- function(cov_balance_df, cols) {
 #' @return An object of class `two_period_covs_obj`; see
 #'  [two_period_reg_weights()]. Here `est` is the AIPW (or regression
 #'  adjustment / IPW) estimate of the ATT and `weights` the implicit AIPW
-#'  weights.
+#'  weights, which include the sampling weights and are scaled in the same
+#'  way. Covariates that are only in the propensity score are reported in
+#'  the balance table too.
 #'
 #' @references
 #'  Caetano, Carolina and Brantly Callaway. "Difference-in-Differences when
@@ -562,6 +587,7 @@ two_period_aipw_weights <- function(yname,
                                     data,
                                     weightsname = NULL,
                                     ...) {
+  warn_unused_dots("two_period_aipw_weights", ...)
   if (length(unique(data[, tname])) != 2) {
     stop(
       "two_period_aipw_weights() requires exactly two time periods, but `", tname, "` has ",
@@ -606,23 +632,12 @@ two_period_aipw_weights <- function(yname,
     d_covs_formula <- ~1
   }
 
-  if (is.null(pscore_formula)) {
-    warning(
-      "pscore_formula = NULL means no covariates are used in the propensity score.\n",
-      "  * To use the outcome-regression covariates, set pscore_formula = xformula.\n",
-      "  * To use no covariates without this warning, set pscore_formula = ~1."
-    )
-    pscore_formula <- ~1
-  }
-
-  if (is.null(pscore_d_covs_formula)) {
-    warning(
-      "pscore_d_covs_formula = NULL means no covariate changes are used in the propensity score.\n",
-      "  * To use the outcome-regression covariates, set pscore_d_covs_formula = d_covs_formula.\n",
-      "  * To use no covariates without this warning, set pscore_d_covs_formula = ~1."
-    )
-    pscore_d_covs_formula <- ~1
-  }
+  # the propensity score formulas default to the outcome-model formulas,
+  # which are evaluated here, after the NULL -> ~1 conversions above
+  pscore_formula <- resolve_pscore_formula(pscore_formula, "pscore_formula", "xformula")
+  pscore_d_covs_formula <- resolve_pscore_formula(
+    pscore_d_covs_formula, "pscore_d_covs_formula", "d_covs_formula"
+  )
 
   # ----------------------------------------------------------------------------
   # run the regression and calculate the weights
@@ -659,9 +674,15 @@ two_period_aipw_weights <- function(yname,
     reg_xformula <- BMisc::add_cov_to_formula(colnames(.df_wide_temp), reg_xformula)
   }
   # add any additional/alternative variables for the propensity score
+  # (named like the outcome-model covariates, <var>_<first period>, and only
+  # added once when a covariate is in both models)
   if (pscore_formula != xformula) {
     .df_wide_temp <- model.matrix(pscore_formula, data[data[, tname] == minT, ])[, -1, drop = FALSE]
-    .df_wide <- cbind.data.frame(.df_wide, .df_wide_temp)
+    if (ncol(.df_wide_temp) > 0) {
+      colnames(.df_wide_temp) <- paste0(colnames(.df_wide_temp), "_", minT)
+    }
+    new_cols <- setdiff(colnames(.df_wide_temp), colnames(.df_wide))
+    .df_wide <- cbind.data.frame(.df_wide, .df_wide_temp[, new_cols, drop = FALSE])
     pscore_xformula <- BMisc::toformula("", colnames(.df_wide_temp))
   }
   if (pscore_d_covs_formula != d_covs_formula) {
@@ -676,7 +697,8 @@ two_period_aipw_weights <- function(yname,
       })
       .df_wide_temp <- do.call(cbind.data.frame, dvars)
       colnames(.df_wide_temp) <- paste0("d_", c(BMisc::rhs_vars(pscore_d_covs_formula)))
-      .df_wide <- cbind.data.frame(.df_wide, .df_wide_temp)
+      new_cols <- setdiff(colnames(.df_wide_temp), colnames(.df_wide))
+      .df_wide <- cbind.data.frame(.df_wide, .df_wide_temp[, new_cols, drop = FALSE])
       pscore_xformula <- BMisc::add_cov_to_formula(colnames(.df_wide_temp), pscore_xformula)
     }
   }
@@ -818,7 +840,7 @@ two_period_aipw_weights <- function(yname,
     } else {
       .df_wide_temp3 <- data[data[, tname] == maxT, BMisc::rhs_vars(extra_balance_d_vars_formula), drop = FALSE] -
         data[data[, tname] == minT, BMisc::rhs_vars(extra_balance_d_vars_formula), drop = FALSE]
-      colnames(.df_wide_temp3) <- paste0("d", BMisc::rhs_vars(extra_balance_d_vars_formula))
+      colnames(.df_wide_temp3) <- paste0("d_", BMisc::rhs_vars(extra_balance_d_vars_formula))
     }
     .df_wide <- cbind.data.frame(.df_wide, .df_wide_temp3)
   }
@@ -905,8 +927,12 @@ two_period_aipw_weights <- function(yname,
 #'  untreated groups, the two are combined as in the usual pooled variance
 #'  (weighting each by its group size minus one), and the square root is
 #'  taken. This differs from Imbens and Rubin (2015), who average the two
-#'  variances with equal weights; weighting by group size is more stable when
-#'  the treated group is small.
+#'  variances with equal weights. Weighting by group size keeps the pooled
+#'  standard deviation defined when a group has a single unit, which is
+#'  common in group-time cells with staggered adoption (e.g., a cohort
+#'  treated in only one state). In that case the single unit's group gets
+#'  zero weight and the result is the other group's standard deviation; an
+#'  equal-weight average would be undefined.
 #'
 #' @param x A numeric vector.
 #' @param D A binary vector, 1 for treated and 0 for untreated units.

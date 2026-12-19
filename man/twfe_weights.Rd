@@ -16,8 +16,9 @@ twfe_weights(
 covariates.}
 
 \item{keep_untreated}{Logical. If \code{TRUE}, keep rows for the never-treated
-group (whose weights and \eqn{ATT(g,t)} are zero) in the results. Default
-is \code{FALSE}.}
+group in the results. Their \eqn{ATT(g,t)} are zero, but their TWFE
+weights generally are not (they sum to about zero), so they do not
+affect the weighted sum. Default is \code{FALSE}.}
 
 \item{weightsname}{Name of the column holding time-invariant sampling
 weights. Defaults to the \code{weightsname} passed to \code{\link[did:att_gt]{did::att_gt()}}, so

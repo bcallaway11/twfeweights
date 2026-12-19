@@ -3,7 +3,7 @@
 # Description: Implicit TWFE regression weights and implicit AIPW weights on
 #   ATT(g,t) with covariates, covariate balance, summaries and plots.
 # Author: Brant Callaway
-# Last update: 2026-11-24
+# Last update: 2026-11-25
 # Date created: 2023-06-09
 # =============================================================================
 
@@ -29,16 +29,18 @@
 #'  after applying weights_comparison to it
 #' @param weighted_outcome_diff the difference between the mean outcomes for
 #'  the treated and comparison groups after applying weights to them
-#' @param remainder when `base_period` is "gmin1", then the decompostion
-#'  doesn't exactly add up to alpha from the TWFE regression.  This term
-#'  contains the leftover part of the decomposition.  Typically, this is
-#'  very small.
+#' @param remainder when `base_period` is "gmin1", the comparisons alone
+#'  do not add up to alpha from the TWFE regression; this term contains the
+#'  leftover part for this (g,t) cell. Individual remainders are not small
+#'  in general, but their weighted sum across cells typically is (and it is
+#'  zero without covariates).
 #' @param cov_bal_df a data.frame containing balance statistics.  This argument
 #'  is typically set by the `twfe_cov_bal` function, called subsequent to
 #'  `implicit_twfe_weights`.
 #' @param alpha_weight the contribution of this term to the estimate of alpha
 #' @param ess the effective sample size for the group-time period
 #' @keywords internal
+#' @noRd
 gt_weights <- function(g,
                        tp,
                        treated = NULL,
@@ -92,8 +94,9 @@ gt_weights <- function(g,
 #' @param xformula formula for covariates that are included in the
 #'  TWFE regression.
 #'
-#'  @return a gt_weights object
+#' @return a gt_weights object
 #' @keywords internal
+#' @noRd
 implicit_twfe_weights_gt <- function(g,
                                      tp,
                                      yname,
@@ -188,6 +191,7 @@ implicit_twfe_weights_gt <- function(g,
 #'  group-time average treatment effect from the TWFE regression
 #' @inheritParams implicit_twfe_weights_gt
 #' @keywords internal
+#' @noRd
 combine_twfe_weights_gt <- function(g,
                                     tp,
                                     gname,
@@ -278,9 +282,12 @@ twfe_treatment_residual <- function(data, idname, tname, gname, xformula, sampli
 #'  `twfe_gt`. Weights on post-treatment cells sum to one. Pre-treatment
 #'  comparisons also enter the estimate; their contribution is reported as
 #'  `pt_violations_bias`. With `base_period = "first_period"` the remainders
-#'  are zero; with `base_period = "gmin1"` each comparison uses period
-#'  \eqn{g-1} as the base period, like [did::att_gt()], and the remainder
-#'  terms are typically small.
+#'  are zero. With `base_period = "gmin1"` each comparison uses period
+#'  \eqn{g-1} as the base period, as in
+#'  `did::att_gt(base_period = "universal")`. The individual \eqn{r(g,t)} are
+#'  then not small in general (they involve outcome levels), but their
+#'  weighted sum, `decomposition_remainder`, is typically small, and it is
+#'  zero without covariates.
 #'
 #'  Covariates with collinear (double-demeaned) values are dropped; for
 #'  example, time-invariant covariates drop out unless interacted with time,
@@ -426,8 +433,16 @@ implicit_twfe_weights <- function(yname,
 #'  decomposition without remainder terms (`alpha decomp`); the part from
 #'  post-treatment comparisons only (`alpha post only`); the contribution of
 #'  pre-treatment comparisons (`pta violations bias`); the remainder terms;
-#'  and an effective sample size for the comparison group that combines the
-#'  per-cell effective sample sizes across post-treatment cells.
+#'  and `ess`, an effective sample size for the comparison group.
+#'
+#'  `ess` counts effective comparison unit-cells, following Caetano and
+#'  Callaway (2026, Supplementary Appendix): the number of post-treatment
+#'  \eqn{(g,t)} cells times the average, weighted by `alpha_weight`, of each
+#'  cell's comparison-group effective sample size
+#'  ([effective_sample_size()]). With equal implicit weights and no sampling
+#'  weights, it equals the number of never-treated units times the number of
+#'  post-treatment cells, so it can be much larger than the number of
+#'  comparison units.
 #'
 #' @param object A `decomposed_twfe` object.
 #' @param ... Not used.
@@ -569,6 +584,7 @@ twfe_cov_bal <- function(decomposed_twfe, extra_balance_vars_formula) {
 #'  covariate that was passed into the `extra_balance_vars_formula` argument
 #'  in `twfe_cov_bal`.
 #' @keywords internal
+#' @noRd
 twfe_cov_bal_gt <- function(g, tp, decomposed_twfe, X) {
   data <- decomposed_twfe$data
   weightsname <- decomposed_twfe$weightsname
@@ -663,6 +679,7 @@ twfe_cov_bal_gt <- function(g, tp, decomposed_twfe, X) {
 #'  covariate that was passed into the `extra_balance_vars_formula` argument
 #'  in either `twfe_cov_bal` or `aipw_cov_bal`.
 #' @keywords internal
+#' @noRd
 mp_covariate_bal_summary_helper <- function(decomposed_twfe_obj) {
   # code to get this to work for both twfe and aipw
   # attribute names for twfe
@@ -858,7 +875,7 @@ ggtwfeweights.decomposed_twfe <- function(x,
   #   scale_shape_discrete(labels = c("unweighted", "weighted"))
 }
 
-#' @title Implicit weights from AIPW or regression adjustment with staggered adoption
+#' @title Implicit weights from AIPW, regression adjustment or IPW with staggered adoption
 #'
 #' @description Estimates the overall average treatment effect on the treated,
 #'  \eqn{ATT^o}, by augmented inverse probability weighting (AIPW), regression
@@ -873,9 +890,10 @@ ggtwfeweights.decomposed_twfe <- function(x,
 #'  are then combined into \eqn{ATT^o} with the weights in [attO_weights()].
 #'  Without `d_covs_formula`, the results equal [did::att_gt()] with the
 #'  never-treated comparison group and the same covariates, aggregated with
-#'  `did::aggte(type = "group")`. Regression adjustment
-#'  (`pscore_formula = ~1`) is often preferable when groups are small, since
-#'  the propensity score can then be poorly estimated.
+#'  `did::aggte(type = "group")`. Regression adjustment (no covariates in
+#'  the propensity score: `pscore_formula = ~1` and, if `d_covs_formula` is
+#'  used, `pscore_d_covs_formula = ~1`) is often preferable when groups are
+#'  small, since the propensity score can then be poorly estimated.
 #'
 #' @param yname Name of the outcome variable.
 #' @param tname Name of the time period variable.
@@ -890,8 +908,9 @@ ggtwfeweights.decomposed_twfe <- function(x,
 #'  through their change from the base period, \eqn{X_t - X_{g-1}}. Default
 #'  `NULL`.
 #' @param pscore_formula One-sided formula for covariates in the propensity
-#'  score model. Defaults to `xformula`. Use `~1` for regression adjustment;
-#'  use covariates here with `xformula = ~1` for inverse probability
+#'  score model. Defaults to `xformula`. Use `~1` for regression adjustment
+#'  (together with `pscore_d_covs_formula = ~1` if `d_covs_formula` is
+#'  used); use covariates here with `xformula = ~1` for inverse probability
 #'  weighting.
 #' @param pscore_d_covs_formula One-sided formula for covariate changes in the
 #'  propensity score model. Defaults to `d_covs_formula`.
@@ -905,14 +924,22 @@ ggtwfeweights.decomposed_twfe <- function(x,
 #'  balanced first (with a warning about the rows dropped).
 #' @param weightsname Name of the column holding sampling weights, which must
 #'  be constant over time within each unit. Default `NULL` (unweighted).
-#' @param ... Not used.
+#' @param base_period Base period for each comparison. Only `"gmin1"` (the
+#'  period before group \eqn{g} is first treated, the default) is supported;
+#'  the argument mirrors [implicit_twfe_weights()].
+#' @param ... Not used. Any arguments passed here are ignored, with a
+#'  warning.
 #'
 #' @return An object of class `decomposed_aipw`: a list with `est` (the
 #'  estimate of \eqn{ATT^o}), `aipw_gt` (one element per post-treatment
 #'  \eqn{(g,t)} cell with `g` and `tp` on a 1, 2, ..., T scale, the estimate
 #'  `est`, the cell's weight in \eqn{ATT^o} `att_weight`, the implicit
 #'  `weights`, `dy`, `D` and the comparison group's effective sample size
-#'  `ess`), and the inputs needed by [aipw_cov_bal()].
+#'  `ess`, as returned by [two_period_aipw_weights()]), and the inputs needed
+#'  by [aipw_cov_bal()]. For a common structure with
+#'  [implicit_twfe_weights()], it also has `decomposition_est` (equal to
+#'  `est`), `pt_violations_bias` and `decomposition_remainder` (both 0, since
+#'  only post-treatment cells are used).
 #'
 #' @references
 #'  Caetano, Carolina and Brantly Callaway. "Difference-in-Differences when
@@ -951,7 +978,27 @@ implicit_aipw_weights <- function(yname,
                                   balance_d_vars_post = TRUE,
                                   data,
                                   weightsname = NULL,
+                                  base_period = "gmin1",
                                   ...) {
+  warn_unused_dots("implicit_aipw_weights", ...)
+  if (!identical(base_period, "gmin1")) {
+    stop(
+      "implicit_aipw_weights() only supports base_period = \"gmin1\" ",
+      "(each comparison uses the period before the group is first treated)."
+    )
+  }
+
+  # Resolve NULL formulas once here rather than in every (g,t) call to
+  # two_period_aipw_weights(), which would otherwise warn once per cell. The
+  # propensity score formulas default to the outcome-model formulas, which
+  # are evaluated here, after the NULL -> ~1 conversions.
+  if (is.null(xformula)) xformula <- ~1
+  if (is.null(d_covs_formula)) d_covs_formula <- ~1
+  pscore_formula <- resolve_pscore_formula(pscore_formula, "pscore_formula", "xformula")
+  pscore_d_covs_formula <- resolve_pscore_formula(
+    pscore_d_covs_formula, "pscore_d_covs_formula", "d_covs_formula"
+  )
+
   # confirm balanced panel and sort data
   norig <- nrow(data)
   data <- BMisc::make_balanced_panel(data, idname = idname, tname = tname)
@@ -993,9 +1040,8 @@ implicit_aipw_weights <- function(yname,
       d_covs_formula = d_covs_formula,
       pscore_formula = pscore_formula,
       pscore_d_covs_formula = pscore_d_covs_formula,
-      extra_balance_vars_formula = extra_balance_vars_formula,
-      extra_balance_d_vars_formula = extra_balance_d_vars_formula,
-      balance_d_vars_post = balance_d_vars_post,
+      # balance is computed later by aipw_cov_bal(), and the cell-level
+      # balance table is discarded below, so no extra balance variables
       data = this_data,
       weightsname = weightsname
     )
@@ -1026,7 +1072,7 @@ implicit_aipw_weights <- function(yname,
   out
 }
 
-#' @title Covariate balance from the implicit weights of AIPW or regression adjustment
+#' @title Covariate balance from the implicit weights of AIPW, regression adjustment or IPW
 #'
 #' @description Computes how well the implicit weights from
 #'  [implicit_aipw_weights()] balance covariates between each treated group
@@ -1036,7 +1082,9 @@ implicit_aipw_weights <- function(yname,
 #'
 #' @param decomposed_aipw A `decomposed_aipw` object from
 #'  [implicit_aipw_weights()].
-#' @inheritParams twfe_cov_bal
+#' @param extra_balance_vars_formula One-sided formula for the covariates to
+#'  report balance for, e.g. `~ x1 + x2 + region`. They do not need to be in
+#'  the outcome or propensity score models.
 #' @return The `decomposed_aipw` object with a balance table `cov_bal_df`
 #'  added to each element of `aipw_gt`.
 #'
@@ -1105,6 +1153,7 @@ aipw_cov_bal <- function(decomposed_aipw, extra_balance_vars_formula) {
 #'  covariate that was passed into the `extra_balance_vars_formula` argument
 #'  in `aipw_cov_bal`.
 #' @keywords internal
+#' @noRd
 aipw_cov_bal_gt <- function(g, tp, decomposed_aipw, X) {
   data <- decomposed_aipw$data
   weightsname <- decomposed_aipw$weightsname
@@ -1194,12 +1243,21 @@ aipw_cov_bal_gt <- function(g, tp, decomposed_aipw, X) {
 }
 
 
-#' @title Summarize AIPW or regression adjustment weights
+#' @title Summarize AIPW, regression adjustment or IPW weights
 #'
 #' @description Prints the estimate of \eqn{ATT^o} from
 #'  [implicit_aipw_weights()] and an effective sample size for the comparison
 #'  group, and returns either the \eqn{(g,t)}-level estimates or, after
 #'  [aipw_cov_bal()], a covariate balance table.
+#'
+#' @details `ess` counts effective comparison unit-cells, following Caetano
+#'  and Callaway (2026, Supplementary Appendix): the number of
+#'  post-treatment \eqn{(g,t)} cells times the average, weighted by the
+#'  \eqn{ATT^o} weights, of each cell's comparison-group effective sample
+#'  size ([effective_sample_size()]). With equal implicit weights and no
+#'  sampling weights, it equals the number of never-treated units times the
+#'  number of post-treatment cells, so it can be much larger than the number
+#'  of comparison units.
 #'
 #' @param object A `decomposed_aipw` object.
 #' @param ... Not used.
@@ -1246,7 +1304,7 @@ summary.decomposed_aipw <- function(object, ...) {
   }
 }
 
-#' @title Plot covariate balance for AIPW or regression adjustment weights
+#' @title Plot covariate balance for AIPW, regression adjustment or IPW weights
 #'
 #' @description Plots the difference in covariate means between treated and
 #'  comparison groups before and after applying the implicit AIPW weights,

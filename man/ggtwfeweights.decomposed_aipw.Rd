@@ -2,7 +2,7 @@
 % Please edit documentation in R/twfeweights_mp.R
 \name{ggtwfeweights.decomposed_aipw}
 \alias{ggtwfeweights.decomposed_aipw}
-\title{Plot covariate balance for AIPW or regression adjustment weights}
+\title{Plot covariate balance for AIPW, regression adjustment or IPW weights}
 \usage{
 \method{ggtwfeweights}{decomposed_aipw}(
   x,

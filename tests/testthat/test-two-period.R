@@ -3,7 +3,7 @@
 # Description: Two-period TWFE, AIPW, RA and IPW weights reproduce feols and
 #   did::att_gt(); covariate balance output; input validation errors.
 # Author: Brant Callaway
-# Last update: 2026-11-24
+# Last update: 2026-12-18
 # Date created: 2024-07-08
 # =============================================================================
 
@@ -296,19 +296,20 @@ test_that("Covariate arguments to aipw work the same for ~1 and NULL", {
     idname = "sid",
     gname = "G",
     xformula = ~l_police,
-    pscore_d_covs_forumla = ~1,
+    pscore_d_covs_formula = ~1,
     data = this_df
   )
 
-  res8 <- two_period_aipw_weights(
+  # NULL is treated as ~1, with a warning
+  res8 <- suppressWarnings(two_period_aipw_weights(
     yname = "l_homicide",
     tname = "year",
     idname = "sid",
     gname = "G",
     xformula = ~l_police,
-    pscore_d_covs_forumla = NULL,
+    pscore_d_covs_formula = NULL,
     data = this_df
-  )
+  ))
 
   expect_equal(
     unname(res7$est),
@@ -720,7 +721,7 @@ test_that("balance_d_vars_post = TRUE reports post-period level; FALSE reports c
 
   max_yr <- max(this_df$year)
   expect_true(any(grepl(paste0("l_prisoner_", max_yr), reg_post$cov_balance_df$covariate)))
-  expect_true(any(grepl("dl_prisoner", reg_change$cov_balance_df$covariate)))
+  expect_true(any(grepl("d_l_prisoner", reg_change$cov_balance_df$covariate)))
   # Estimate unchanged regardless of balance reporting option
   expect_equal(unname(reg_post$est), unname(reg_change$est))
 })
@@ -759,6 +760,62 @@ test_that("effective_sample_size is lower for concentrated weights", {
   ess_uniform <- effective_sample_size(rep(1, n))
   ess_concentrated <- effective_sample_size(c(n, rep(0.01, n - 1)))
   expect_gt(ess_uniform, ess_concentrated)
+})
+
+test_that("two-period functions report unused arguments in ...", {
+  expect_warning(
+    two_period_reg_weights(
+      yname = "l_homicide", tname = "year", idname = "sid", gname = "G",
+      xformla = ~l_police, data = this_df
+    ),
+    "ignores these arguments: `xformla`"
+  )
+  expect_warning(
+    two_period_aipw_weights(
+      yname = "l_homicide", tname = "year", idname = "sid", gname = "G",
+      xformula = ~l_police, est_method = "reg", data = this_df
+    ),
+    "`est_method`"
+  )
+})
+
+test_that("propensity-score-only covariates are named and added once", {
+  # IPW: covariate only in the propensity score, named like other levels
+  ipw <- two_period_aipw_weights(
+    yname = "l_homicide", tname = "year", idname = "sid", gname = "G",
+    xformula = ~1, pscore_formula = ~l_police, data = this_df
+  )
+  expect_equal(ipw$cov_balance_df$covariate, c("d_l_homicide", "l_police_2000"))
+  # a covariate in both models appears once in the balance table
+  aipw <- two_period_aipw_weights(
+    yname = "l_homicide", tname = "year", idname = "sid", gname = "G",
+    xformula = ~ l_police + unemployrt, pscore_formula = ~l_police,
+    data = this_df
+  )
+  expect_false(anyDuplicated(aipw$cov_balance_df$covariate) > 0)
+})
+
+test_that("two-period weights include sampling weights and have mean one by group", {
+  df <- this_df
+  set.seed(2)
+  sw <- runif(length(unique(df$sid)), 0.5, 3)
+  df$w <- sw[match(df$sid, sort(unique(df$sid)))]
+  tw <- two_period_reg_weights(
+    yname = "l_homicide", tname = "year", idname = "sid", gname = "G",
+    xformula = ~l_police, data = df, weightsname = "w"
+  )
+  ra <- two_period_aipw_weights(
+    yname = "l_homicide", tname = "year", idname = "sid", gname = "G",
+    xformula = ~l_police, pscore_formula = ~1, data = df, weightsname = "w"
+  )
+  for (o in list(tw, ra)) {
+    expect_equal(mean(o$weights[o$D == 1]), 1)
+    expect_equal(mean(o$weights[o$D == 0]), 1)
+    expect_equal(
+      mean(o$weights[o$D == 1] * o$dy[o$D == 1]) - mean(o$weights[o$D == 0] * o$dy[o$D == 0]),
+      o$est
+    )
+  }
 })
 
 test_that("effective_sample_size uses estimation x sampling weights", {

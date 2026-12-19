@@ -43,3 +43,17 @@ ggtwfeweights(x, ...)
 ## Value
 
 A ggplot object.
+
+## Examples
+
+``` r
+data(mpdta, package = "did")
+attgt <- did::att_gt(
+  yname = "lemp", tname = "year", idname = "countyreal",
+  gname = "first.treat", data = mpdta,
+  control_group = "nevertreated", base_period = "universal",
+  bstrap = FALSE, cband = FALSE
+)
+# each cell's TWFE weight against its ATT(g,t)
+ggtwfeweights(twfe_weights(attgt))
+```

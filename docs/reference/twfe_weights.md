@@ -27,8 +27,10 @@ twfe_weights(
 
 - keep_untreated:
 
-  Logical. If `TRUE`, keep rows for the never-treated group (whose
-  weights and \\ATT(g,t)\\ are zero) in the results. Default is `FALSE`.
+  Logical. If `TRUE`, keep rows for the never-treated group in the
+  results. Their \\ATT(g,t)\\ are zero, but their TWFE weights generally
+  are not (they sum to about zero), so they do not affect the weighted
+  sum. Default is `FALSE`.
 
 - weightsname:
 

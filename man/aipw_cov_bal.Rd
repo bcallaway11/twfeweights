@@ -2,7 +2,7 @@
 % Please edit documentation in R/twfeweights_mp.R
 \name{aipw_cov_bal}
 \alias{aipw_cov_bal}
-\title{Covariate balance from the implicit weights of AIPW or regression adjustment}
+\title{Covariate balance from the implicit weights of AIPW, regression adjustment or IPW}
 \usage{
 aipw_cov_bal(decomposed_aipw, extra_balance_vars_formula)
 }
@@ -12,7 +12,7 @@ aipw_cov_bal(decomposed_aipw, extra_balance_vars_formula)
 
 \item{extra_balance_vars_formula}{One-sided formula for the covariates to
 report balance for, e.g. \code{~ x1 + x2 + region}. They do not need to be in
-the TWFE regression.}
+the outcome or propensity score models.}
 }
 \value{
 The \code{decomposed_aipw} object with a balance table \code{cov_bal_df}

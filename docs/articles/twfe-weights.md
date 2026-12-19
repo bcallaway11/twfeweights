@@ -115,6 +115,10 @@ c(
 #> -0.027617574 -0.008931362
 ```
 
+Here the pre-treatment part is about a quarter of the TWFE estimate, so
+small pre-treatment differences between groups move the estimate
+noticeably.
+
 **The weights depend on the timing of treatment, not on how much each
 cell matters for a target parameter.**
 [`ggtwfeweights()`](https://bcallaway11.github.io/twfeweights/reference/ggtwfeweights.md)
@@ -162,9 +166,13 @@ aggte(attgt, type = "simple", bstrap = FALSE)$overall.att
 #> [1] -0.03995128
 ```
 
-Placing the weights side by side shows where the estimates differ: TWFE
-puts less weight on long exposures, negative weight on some cells, and
-non-zero weight on pre-treatment cells.
+Placing the weights side by side shows where the estimates differ.
+Summed by length of exposure, TWFE puts about 82% of its post-treatment
+weight on the first period of treatment, compared with 66% for
+$`ATT^{simple}`$, and less than $`ATT^{simple}`$ on every longer
+exposure; the longest one, the 2004 group in 2007, gets negative weight.
+TWFE also puts non-zero weight on pre-treatment cells, which neither
+$`ATT^o`$ nor $`ATT^{simple}`$ does.
 
 ``` r
 comparison <- data.frame(

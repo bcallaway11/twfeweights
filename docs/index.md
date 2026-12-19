@@ -11,9 +11,9 @@ into a single number. It covers two settings:
   Goodman-Bacon, 2021), and compare them with the weights behind the
   overall average treatment effects of Callaway and Sant’Anna (2021).
 - **Covariates.** Write TWFE regressions, augmented inverse probability
-  weighting (AIPW) and regression adjustment as reweighting estimators,
-  and check how well their implicit weights balance covariates (Caetano
-  and Callaway, 2026).
+  weighting (AIPW), regression adjustment and inverse probability
+  weighting (IPW) as reweighting estimators, and check how well their
+  implicit weights balance covariates (Caetano and Callaway, 2026).
 
 ## Installation
 
@@ -59,8 +59,9 @@ ggtwfeweights(tw)
 
 ![](reference/figures/README-unnamed-chunk-2-1.png)
 
-Some post-treatment cells get negative weight, and pre-treatment cells
-get non-zero weight.
+Post-treatment cells can get negative weight (here, the 2004 group in
+2007, its longest exposure), and pre-treatment cells get non-zero
+weight.
 [`attO_weights()`](https://bcallaway11.github.io/twfeweights/reference/attO_weights.md)
 and
 [`att_simple_weights()`](https://bcallaway11.github.io/twfeweights/reference/att_simple_weights.md)

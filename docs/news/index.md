@@ -46,19 +46,13 @@ First CRAN release.
 ### Changes since the GitHub development version
 
 - The package is now licensed under GPL-3 (previously MIT).
-- Removed the unfinished
-  [`did_post_lasso()`](https://rdrr.io/pkg/twfeweights/man/did_post_lasso.html)
-  and the unused `post_lasso` argument of
+- Removed the unfinished `did_post_lasso()` and the unused `post_lasso`
+  argument of
   [`two_period_aipw_weights()`](https://bcallaway11.github.io/twfeweights/reference/two_period_aipw_weights.md).
-- Internal helpers are no longer exported:
-  [`gt_weights()`](https://bcallaway11.github.io/twfeweights/reference/gt_weights.md),
-  [`mp_weights_obj()`](https://bcallaway11.github.io/twfeweights/reference/mp_weights_obj.md),
-  [`two_period_covs_obj()`](https://bcallaway11.github.io/twfeweights/reference/two_period_covs_obj.md),
-  [`mp_covariate_bal_summary_helper()`](https://bcallaway11.github.io/twfeweights/reference/mp_covariate_bal_summary_helper.md),
-  [`combine_twfe_weights_gt()`](https://bcallaway11.github.io/twfeweights/reference/combine_twfe_weights_gt.md),
-  [`twfe_cov_bal_gt()`](https://bcallaway11.github.io/twfeweights/reference/twfe_cov_bal_gt.md)
-  and
-  [`aipw_cov_bal_gt()`](https://bcallaway11.github.io/twfeweights/reference/aipw_cov_bal_gt.md).
+- Internal helpers are no longer exported: `gt_weights()`,
+  `mp_weights_obj()`, `two_period_covs_obj()`,
+  `mp_covariate_bal_summary_helper()`, `combine_twfe_weights_gt()`,
+  `twfe_cov_bal_gt()` and `aipw_cov_bal_gt()`.
 - Fewer dependencies: dplyr, tidyr, magrittr, rlang and DRDID are no
   longer required. caret is now required (rather than suggested),
   because
@@ -98,6 +92,21 @@ First CRAN release.
   ignored them, while the one for AIPW and regression adjustment
   included them. Results without sampling weights, and all AIPW and
   regression adjustment results, are unchanged.
+- fix:
+  [`implicit_aipw_weights()`](https://bcallaway11.github.io/twfeweights/reference/implicit_aipw_weights.md)
+  no longer warns once per group-time cell when `pscore_d_covs_formula`
+  is left at its default.
+- fix: in
+  [`two_period_aipw_weights()`](https://bcallaway11.github.io/twfeweights/reference/two_period_aipw_weights.md)
+  balance tables, covariates that are only in the propensity score are
+  now named `<var>_<first period>` like the other covariates, and a
+  covariate in both models is listed once.
+- Arguments passed through `...` that are not used now give a warning
+  instead of being silently ignored (e.g., `xformla`, the did package’s
+  name for `xformula`).
+- [`implicit_aipw_weights()`](https://bcallaway11.github.io/twfeweights/reference/implicit_aipw_weights.md)
+  gains a `base_period` argument; only `"gmin1"` is supported, matching
+  [`implicit_twfe_weights()`](https://bcallaway11.github.io/twfeweights/reference/implicit_twfe_weights.md).
 - [`twfe_weights()`](https://bcallaway11.github.io/twfeweights/reference/twfe_weights.md),
   [`attO_weights()`](https://bcallaway11.github.io/twfeweights/reference/attO_weights.md)
   and

@@ -71,7 +71,7 @@ Title: Vignette: TWFE weights without covariates
 Description: TWFE weights on ATT(g,t) compared with ATT^o and ATT^simple weights,
 using the minimum wage data (did::mpdta).
 Author: Brant Callaway
-Last update: 2026-11-23
+Last update: 2026-11-25
 Date created: 2026-11-23
 =============================================================================
 -->
@@ -179,6 +179,9 @@ directly into the TWFE estimate.</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;    post_part     pre_part </span></span>
 <span><span class="co">#&gt; -0.027617574 -0.008931362</span></span></code></pre></div>
+<p>Here the pre-treatment part is about a quarter of the TWFE estimate,
+so small pre-treatment differences between groups move the estimate
+noticeably.</p>
 <p><strong>The weights depend on the timing of treatment, not on how
 much each cell matters for a target parameter.</strong>
 <code><a href="../reference/ggtwfeweights.html">ggtwfeweights()</a></code> plots each cell’s weight against its
@@ -220,9 +223,19 @@ aggregations in <code><a href="https://bcallaway11.github.io/did/reference/aggte
 <span><span class="co">#&gt; [1] -0.03101828</span></span>
 <span><span class="fu"><a href="https://bcallaway11.github.io/did/reference/aggte.html" class="external-link">aggte</a></span><span class="op">(</span><span class="va">attgt</span>, type <span class="op">=</span> <span class="st">"simple"</span>, bstrap <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">overall.att</span></span>
 <span><span class="co">#&gt; [1] -0.03995128</span></span></code></pre></div>
-<p>Placing the weights side by side shows where the estimates differ:
-TWFE puts less weight on long exposures, negative weight on some cells,
-and non-zero weight on pre-treatment cells.</p>
+<p>Placing the weights side by side shows where the estimates differ.
+Summed by length of exposure, TWFE puts about 82% of its post-treatment
+weight on the first period of treatment, compared with 66% for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>T</mi><msup><mi>T</mi><mrow><mi>s</mi><mi>i</mi><mi>m</mi><mi>p</mi><mi>l</mi><mi>e</mi></mrow></msup></mrow><annotation encoding="application/x-tex">ATT^{simple}</annotation></semantics></math>,
+and less than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>T</mi><msup><mi>T</mi><mrow><mi>s</mi><mi>i</mi><mi>m</mi><mi>p</mi><mi>l</mi><mi>e</mi></mrow></msup></mrow><annotation encoding="application/x-tex">ATT^{simple}</annotation></semantics></math>
+on every longer exposure; the longest one, the 2004 group in 2007, gets
+negative weight. TWFE also puts non-zero weight on pre-treatment cells,
+which neither
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>T</mi><msup><mi>T</mi><mi>o</mi></msup></mrow><annotation encoding="application/x-tex">ATT^o</annotation></semantics></math>
+nor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>T</mi><msup><mi>T</mi><mrow><mi>s</mi><mi>i</mi><mi>m</mi><mi>p</mi><mi>l</mi><mi>e</mi></mrow></msup></mrow><annotation encoding="application/x-tex">ATT^{simple}</annotation></semantics></math>
+does.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  group <span class="op">=</span> <span class="va">tw</span><span class="op">$</span><span class="va">weights_df</span><span class="op">$</span><span class="va">group</span>,</span>

@@ -79,9 +79,12 @@ where \eqn{w(g,t)} is \code{alpha_weight}, \eqn{\Delta(g,t)} is
 \code{twfe_gt}. Weights on post-treatment cells sum to one. Pre-treatment
 comparisons also enter the estimate; their contribution is reported as
 \code{pt_violations_bias}. With \code{base_period = "first_period"} the remainders
-are zero; with \code{base_period = "gmin1"} each comparison uses period
-\eqn{g-1} as the base period, like \code{\link[did:att_gt]{did::att_gt()}}, and the remainder
-terms are typically small.
+are zero. With \code{base_period = "gmin1"} each comparison uses period
+\eqn{g-1} as the base period, as in
+\code{did::att_gt(base_period = "universal")}. The individual \eqn{r(g,t)} are
+then not small in general (they involve outcome levels), but their
+weighted sum, \code{decomposition_remainder}, is typically small, and it is
+zero without covariates.
 
 Covariates with collinear (double-demeaned) values are dropped; for
 example, time-invariant covariates drop out unless interacted with time,

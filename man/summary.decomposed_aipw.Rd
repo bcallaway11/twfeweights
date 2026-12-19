@@ -2,7 +2,7 @@
 % Please edit documentation in R/twfeweights_mp.R
 \name{summary.decomposed_aipw}
 \alias{summary.decomposed_aipw}
-\title{Summarize AIPW or regression adjustment weights}
+\title{Summarize AIPW, regression adjustment or IPW weights}
 \usage{
 \method{summary}{decomposed_aipw}(object, ...)
 }
@@ -23,6 +23,16 @@ Prints the estimate of \eqn{ATT^o} from
 \code{\link[=implicit_aipw_weights]{implicit_aipw_weights()}} and an effective sample size for the comparison
 group, and returns either the \eqn{(g,t)}-level estimates or, after
 \code{\link[=aipw_cov_bal]{aipw_cov_bal()}}, a covariate balance table.
+}
+\details{
+\code{ess} counts effective comparison unit-cells, following Caetano
+and Callaway (2026, Supplementary Appendix): the number of
+post-treatment \eqn{(g,t)} cells times the average, weighted by the
+\eqn{ATT^o} weights, of each cell's comparison-group effective sample
+size (\code{\link[=effective_sample_size]{effective_sample_size()}}). With equal implicit weights and no
+sampling weights, it equals the number of never-treated units times the
+number of post-treatment cells, so it can be much larger than the number
+of comparison units.
 }
 \examples{
 \dontshow{if (requireNamespace("causaldata", quietly = TRUE)) withAutoprint(\{ # examplesIf}

@@ -88,8 +88,7 @@ two_period_reg_weights(
 
 - ...:
 
-  Not used; allows the same arguments as
-  [`did::att_gt()`](https://bcallaway11.github.io/did/reference/att_gt.html).
+  Not used. Any arguments passed here are ignored, with a warning.
 
 ## Value
 
@@ -101,7 +100,12 @@ An object of class `two_period_covs_obj`: a list with
 
 - weights:
 
-  the implicit regression weights, one per unit.
+  the implicit weights, one per unit, in the order of `idname`. They
+  include the sampling weights and are scaled to have mean one within
+  the treated group and within the untreated group (for TWFE, this also
+  flips the sign of the untreated weights), so that
+  `mean(weights[D == 1] * dy[D == 1]) - mean(weights[D == 0] * dy[D == 0])`
+  equals `est`.
 
 - dy:
 
@@ -113,23 +117,30 @@ An object of class `two_period_covs_obj`: a list with
 
 - cov_balance_df:
 
-  a data.frame with one row per variable (the change in the outcome
-  first, then the covariates). Columns: `covariate`; unweighted and
+  a data.frame with one row per variable: the change in the outcome
+  (`d_<outcome>`) first, then the covariates. Covariates in levels are
+  named `<var>_<first period>`; changes in covariates in the model are
+  `d_<var>`; for `extra_balance_d_vars_formula`, second-period levels
+  are `<var>_<second period>` and changes are `d<var>`. Time-invariant
+  covariates keep their names. Columns: `covariate`; unweighted and
   weighted means for the treated and untreated groups and their
   differences (`unweighted_treat`, `unweighted_untreat`,
   `unweighted_diff`, `weighted_treat`, `weighted_untreat`,
   `weighted_diff`); the pooled standard deviation `sd`
   ([`pooled_sd()`](https://bcallaway11.github.io/twfeweights/reference/pooled_sd.md));
-  and unweighted and weighted versions of the log ratio of standard
-  deviations
-  ([`log_ratio_sd()`](https://bcallaway11.github.io/twfeweights/reference/log_ratio_sd.md))
-  and the fraction of treated units with extreme values
-  ([`frac_treated_extreme()`](https://bcallaway11.github.io/twfeweights/reference/frac_treated_extreme.md)).
+  unweighted and weighted log ratios of standard deviations
+  (`unweighted_log_ratio_sd_diff`, `weighted_log_ratio_sd_diff`;
+  [`log_ratio_sd()`](https://bcallaway11.github.io/twfeweights/reference/log_ratio_sd.md));
+  and unweighted and weighted fractions of treated units with extreme
+  values (`unweighted_frac_treated_extreme`,
+  `weighted_frac_treated_extreme`;
+  [`frac_treated_extreme()`](https://bcallaway11.github.io/twfeweights/reference/frac_treated_extreme.md)).
 
 - ess:
 
   the effective sample size of the untreated group
-  ([`effective_sample_size()`](https://bcallaway11.github.io/twfeweights/reference/effective_sample_size.md)).
+  ([`effective_sample_size()`](https://bcallaway11.github.io/twfeweights/reference/effective_sample_size.md)),
+  using the implicit weights times the sampling weights.
 
 ## Details
 
@@ -170,90 +181,8 @@ tw <- two_period_reg_weights(
   yname = "l_homicide", tname = "year", idname = "sid", gname = "G",
   xformula = ~ l_police + unemployrt, data = castle2
 )
-#> Warning: 'BMisc::makeBalancedPanel' is deprecated.
-#> Use 'make_balanced_panel' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::rhs.vars' is deprecated.
-#> Use 'rhs_vars' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::rhs.vars' is deprecated.
-#> Use 'rhs_vars' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::rhs.vars' is deprecated.
-#> Use 'rhs_vars' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::rhs.vars' is deprecated.
-#> Use 'rhs_vars' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::rhs.vars' is deprecated.
-#> Use 'rhs_vars' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::rhs.vars' is deprecated.
-#> Use 'rhs_vars' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
-#> Warning: 'BMisc::getWeightedDf' is deprecated.
-#> Use 'weighted_ecdf' instead.
-#> See help("Deprecated")
 tw$est
-#>        .D 
-#> 0.1218008 
+#> [1] 0.1218008
 # changes in the covariates are balanced; their 2000 levels are not
 tw$cov_balance_df[, c("covariate", "unweighted_diff", "weighted_diff")]
 #>         covariate unweighted_diff weighted_diff

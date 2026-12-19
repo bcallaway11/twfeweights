@@ -27,3 +27,16 @@ package. Methods:
 \code{\link[=twfe_cov_bal]{twfe_cov_bal()}} or \code{\link[=aipw_cov_bal]{aipw_cov_bal()}}.
 }
 }
+\examples{
+\dontshow{if (requireNamespace("did", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+data(mpdta, package = "did")
+attgt <- did::att_gt(
+  yname = "lemp", tname = "year", idname = "countyreal",
+  gname = "first.treat", data = mpdta,
+  control_group = "nevertreated", base_period = "universal",
+  bstrap = FALSE, cband = FALSE
+)
+# each cell's TWFE weight against its ATT(g,t)
+ggtwfeweights(twfe_weights(attgt))
+\dontshow{\}) # examplesIf}
+}

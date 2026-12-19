@@ -64,13 +64,16 @@ if \code{TRUE} (the default), report balance in their second-period level; if
 \item{weightsname}{Name of the column holding sampling weights, which must
 be constant over time within each unit. Default \code{NULL} (unweighted).}
 
-\item{...}{Not used; allows the same arguments as \code{\link[did:att_gt]{did::att_gt()}}.}
+\item{...}{Not used. Any arguments passed here are ignored, with a
+warning.}
 }
 \value{
 An object of class \code{two_period_covs_obj}; see
 \code{\link[=two_period_reg_weights]{two_period_reg_weights()}}. Here \code{est} is the AIPW (or regression
 adjustment / IPW) estimate of the ATT and \code{weights} the implicit AIPW
-weights.
+weights, which include the sampling weights and are scaled in the same
+way. Covariates that are only in the propensity score are reported in
+the balance table too.
 }
 \description{
 Writes the augmented inverse probability weighting (AIPW)
@@ -91,13 +94,19 @@ logit. Different covariates can enter the two models:
 with \code{xformula = ~1}.
 }
 The implicit weights balance every covariate in the outcome model exactly
-(levels and changes), unlike TWFE regression weights
-(\code{\link[=two_period_reg_weights]{two_period_reg_weights()}}), which balance only the covariates that
-enter the regression. Without \code{d_covs_formula}, the estimate equals
-\code{\link[did:att_gt]{did::att_gt()}} with the same covariates (\code{est_method = "dr"}, \code{"reg"} or
-\code{"ipw"}). Comparison units
-with an estimated propensity score of 0.995 or more are trimmed, as in
-DRDID.
+(levels and changes). The difference from TWFE
+(\code{\link[=two_period_reg_weights]{two_period_reg_weights()}}) is what can be in the model: a TWFE
+regression includes time-varying covariates only through their changes,
+so it does not balance their levels, whereas here levels and changes can
+both enter the outcome model. Without \code{d_covs_formula}, the estimate
+equals \code{\link[did:att_gt]{did::att_gt()}} with the same covariates (\code{est_method = "dr"},
+\code{"reg"} or \code{"ipw"}).
+
+As in DRDID, comparison units with an estimated propensity score of
+0.995 or more are trimmed when computing \code{est}. The returned \code{weights},
+the balance table and \code{ess} use all units, so with trimming the
+weights do not exactly reproduce \code{est}; the function warns when this
+happens.
 }
 \examples{
 \dontshow{if (requireNamespace("causaldata", quietly = TRUE)) withAutoprint(\{ # examplesIf}

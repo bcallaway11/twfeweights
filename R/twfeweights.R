@@ -3,7 +3,7 @@
 # Description: Computes the implicit TWFE weights on ATT(g,t) and the weights that deliver
 #   ATT^O and ATT^simple, for staggered adoption without covariates.
 # Author: Brant Callaway
-# Last update: 2026-11-24
+# Last update: 2026-11-25
 # Date created: 2023-05-30
 # =============================================================================
 
@@ -62,6 +62,7 @@ get_sampling_weights <- function(data, weightsname = NULL) {
 #'  - attgt: average treatment effect for the group-time period
 #'
 #' @keywords internal
+#' @noRd
 mp_weights_obj <- function(weights_df) {
   is_post <- (weights_df$time.period >= weights_df$group) & (weights_df$group != 0)
   weights_df$post <- as.factor(1 * is_post)
@@ -97,8 +98,9 @@ mp_weights_obj <- function(weights_df) {
 #'  `control_group = "nevertreated"`, `base_period = "universal"` and no
 #'  covariates.
 #' @param keep_untreated Logical. If `TRUE`, keep rows for the never-treated
-#'  group (whose weights and \eqn{ATT(g,t)} are zero) in the results. Default
-#'  is `FALSE`.
+#'  group in the results. Their \eqn{ATT(g,t)} are zero, but their TWFE
+#'  weights generally are not (they sum to about zero), so they do not
+#'  affect the weighted sum. Default is `FALSE`.
 #' @param weightsname Name of the column holding time-invariant sampling
 #'  weights. Defaults to the `weightsname` passed to [did::att_gt()], so
 #'  the weights match a TWFE regression estimated with the same sampling
@@ -260,8 +262,10 @@ twfe_weights <- function(attgt_res, keep_untreated = FALSE,
 #'  [twfe_weights()] shows how a TWFE regression reweights the same building
 #'  blocks.
 #'
-#' @inheritParams twfe_weights
 #' @param attgt_res The result of [did::att_gt()].
+#' @param keep_untreated Logical. If `TRUE`, keep rows for the never-treated
+#'  group (whose weights and \eqn{ATT(g,t)} are zero) in the results. Default
+#'  is `FALSE`.
 #' @param w Optional external unit-specific weights, one per row of
 #'  `attgt_res$DIDparams$data`. If `NULL` (the default), the weights come
 #'  from `weightsname`.

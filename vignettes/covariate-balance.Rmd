@@ -13,7 +13,7 @@ Title: Vignette: covariates and covariate balance
 Description: Implicit TWFE, AIPW and regression adjustment weights and covariate
 balance, two periods and staggered adoption (causaldata::castle).
 Author: Brant Callaway
-Last update: 2026-11-24
+Last update: 2026-11-25
 Date created: 2026-11-23
 =============================================================================
 -->
@@ -121,8 +121,14 @@ ggtwfeweights(ra)
 Two further diagnostics are worth reporting alongside balance. The
 `ess` element is the effective sample size of the comparison group under
 the implicit weights (see `effective_sample_size()`): the more the weights
-are concentrated on a few units, the smaller it is. And
-`ggtwfeweights(..., plot_relative_to_target = TRUE)` shows whether the
+are concentrated on a few units, the smaller it is. Out of
+`r sum(castle2$G == 0) / 2` untreated states:
+
+```{r}
+c(TWFE = tw$ess, regression_adjustment = ra$ess)
+```
+
+And `ggtwfeweights(..., plot_relative_to_target = TRUE)` shows whether the
 weights also move the treated group away from its own covariate
 distribution.
 
@@ -142,7 +148,8 @@ table(castle$G[castle$year == 2000])
 `implicit_twfe_weights()` decomposes the TWFE coefficient into weighted
 comparisons between each treated group and the never-treated group in each
 year. With `base_period = "gmin1"`, each comparison uses the year before the
-group was first treated as its base period, as in `did::att_gt()`.
+group was first treated as its base period, as in
+`did::att_gt(base_period = "universal")`.
 
 ```{r}
 twm <- implicit_twfe_weights(
@@ -159,18 +166,28 @@ coef(fixest::feols(l_homicide ~ post + l_police + unemployrt | sid + year,
 from post-treatment comparisons; `pta violations bias` is the part that
 comes from pre-treatment comparisons, which should be close to zero if
 parallel trends holds before treatment. Here most of the TWFE estimate comes
-from pre-treatment comparisons.
+from pre-treatment comparisons. `ess` counts effective comparison
+state-cells: the number of post-treatment cells times the average effective
+sample size of the comparison group in each cell (see
+`?summary.decomposed_twfe`), so it is larger than the number of
+never-treated states. `summary()` also returns the decomposition, one row
+per group and year, with groups and years numbered 1, 2, ... (so group 7 is
+the states first treated in 2006); the post-treatment rows are:
 
 ```{r}
 s <- summary(twm)
+s[s$post == 1, ]
 ```
 
 `twfe_cov_bal()` adds balance statistics for any covariates, which are
-averaged over time within each state first. The summary and plot average
-them over post-treatment cells:
+averaged over time within each state first. `summary()` then reports them
+averaged over post-treatment cells (one row per covariate), and
+`ggtwfeweights()` plots the standardized differences:
 
 ```{r}
 twm <- twfe_cov_bal(twm, ~ l_police + unemployrt + poverty + l_income)
+bal <- summary(twm)
+round(bal[, c("unweighted_diff", "weighted_diff", "sd")], 3)
 ggtwfeweights(twm)
 ```
 
@@ -199,6 +216,8 @@ covariates and `est_method = "reg"`, aggregated with
 
 ```{r}
 ram <- aipw_cov_bal(ram, ~ l_police + unemployrt + poverty + l_income)
+bal_ra <- summary(ram)
+round(bal_ra[, c("unweighted_diff", "weighted_diff", "sd")], 3)
 ggtwfeweights(ram)
 ```
 

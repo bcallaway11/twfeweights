@@ -69,5 +69,5 @@ effective_sample_size(c(rep(1, 45), rep(10, 5))) # concentrated weights
 #> [1] 16.55963
 # with sampling weights, the total weight of each unit is what matters
 effective_sample_size(rep(1, 50), sampling_weights = c(rep(1, 45), rep(10, 5)))
-#> [1] 50
+#> [1] 16.55963
 ```

@@ -56,26 +56,40 @@ if \code{TRUE} (the default), report balance in their second-period level; if
 \item{weightsname}{Name of the column holding sampling weights, which must
 be constant over time within each unit. Default \code{NULL} (unweighted).}
 
-\item{...}{Not used; allows the same arguments as \code{\link[did:att_gt]{did::att_gt()}}.}
+\item{...}{Not used. Any arguments passed here are ignored, with a
+warning.}
 }
 \value{
 An object of class \code{two_period_covs_obj}: a list with
 \describe{
 \item{est}{the TWFE coefficient on the treatment indicator.}
-\item{weights}{the implicit regression weights, one per unit.}
+\item{weights}{the implicit weights, one per unit, in the order of
+\code{idname}. They include the sampling weights and are scaled to have
+mean one within the treated group and within the untreated group
+(for TWFE, this also flips the sign of the untreated weights), so
+that \code{mean(weights[D == 1] * dy[D == 1]) - mean(weights[D == 0] * dy[D == 0])} equals \code{est}.}
 \item{dy}{the change in the outcome for each unit.}
 \item{D}{the treatment indicator for each unit.}
-\item{cov_balance_df}{a data.frame with one row per variable (the
-change in the outcome first, then the covariates). Columns:
-\code{covariate}; unweighted and weighted means for the treated and
-untreated groups and their differences (\code{unweighted_treat},
-\code{unweighted_untreat}, \code{unweighted_diff}, \code{weighted_treat},
-\code{weighted_untreat}, \code{weighted_diff}); the pooled standard deviation
-\code{sd} (\code{\link[=pooled_sd]{pooled_sd()}}); and unweighted and weighted versions of the
-log ratio of standard deviations (\code{\link[=log_ratio_sd]{log_ratio_sd()}}) and the fraction
-of treated units with extreme values (\code{\link[=frac_treated_extreme]{frac_treated_extreme()}}).}
+\item{cov_balance_df}{a data.frame with one row per variable: the
+change in the outcome (\verb{d_<outcome>}) first, then the covariates.
+Covariates in levels are named \verb{<var>_<first period>}; changes in
+covariates in the model are \verb{d_<var>}; for
+\code{extra_balance_d_vars_formula}, second-period levels are
+\verb{<var>_<second period>} and changes are \verb{d_<var>}. Time-invariant
+covariates keep their names. Columns: \code{covariate}; unweighted and
+weighted means for the treated and untreated groups and their
+differences (\code{unweighted_treat}, \code{unweighted_untreat},
+\code{unweighted_diff}, \code{weighted_treat}, \code{weighted_untreat},
+\code{weighted_diff}); the pooled standard deviation \code{sd}
+(\code{\link[=pooled_sd]{pooled_sd()}}); unweighted and weighted log ratios of standard
+deviations (\code{unweighted_log_ratio_sd_diff},
+\code{weighted_log_ratio_sd_diff}; \code{\link[=log_ratio_sd]{log_ratio_sd()}}); and unweighted and
+weighted fractions of treated units with extreme values
+(\code{unweighted_frac_treated_extreme},
+\code{weighted_frac_treated_extreme}; \code{\link[=frac_treated_extreme]{frac_treated_extreme()}}).}
 \item{ess}{the effective sample size of the untreated group
-(\code{\link[=effective_sample_size]{effective_sample_size()}}).}
+(\code{\link[=effective_sample_size]{effective_sample_size()}}), using the implicit weights times the
+sampling weights.}
 }
 }
 \description{

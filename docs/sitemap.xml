@@ -7,10 +7,8 @@
 <url><loc>https://bcallaway11.github.io/twfeweights/index.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/news/index.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/aipw_cov_bal.html</loc></url>
-<url><loc>https://bcallaway11.github.io/twfeweights/reference/aipw_cov_bal_gt.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/attO_weights.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/att_simple_weights.html</loc></url>
-<url><loc>https://bcallaway11.github.io/twfeweights/reference/combine_twfe_weights_gt.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/effective_sample_size.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/frac_treated_extreme.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/ggtwfeweights.decomposed_aipw.html</loc></url>
@@ -18,23 +16,17 @@
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/ggtwfeweights.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/ggtwfeweights.mp_weights_obj.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/ggtwfeweights.two_period_covs_obj.html</loc></url>
-<url><loc>https://bcallaway11.github.io/twfeweights/reference/gt_weights.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/implicit_aipw_weights.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/implicit_twfe_weights.html</loc></url>
-<url><loc>https://bcallaway11.github.io/twfeweights/reference/implicit_twfe_weights_gt.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/index.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/log_ratio_sd.html</loc></url>
-<url><loc>https://bcallaway11.github.io/twfeweights/reference/mp_covariate_bal_summary_helper.html</loc></url>
-<url><loc>https://bcallaway11.github.io/twfeweights/reference/mp_weights_obj.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/pooled_sd.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/summary.decomposed_aipw.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/summary.decomposed_twfe.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/twfe_cov_bal.html</loc></url>
-<url><loc>https://bcallaway11.github.io/twfeweights/reference/twfe_cov_bal_gt.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/twfe_weights.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/twfeweights-package.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/two_period_aipw_weights.html</loc></url>
-<url><loc>https://bcallaway11.github.io/twfeweights/reference/two_period_covs_obj.html</loc></url>
 <url><loc>https://bcallaway11.github.io/twfeweights/reference/two_period_reg_weights.html</loc></url>
 </urlset>
 

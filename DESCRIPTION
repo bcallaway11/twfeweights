@@ -1,5 +1,5 @@
 Package: twfeweights
-Title: Implicit Weights and Covariate Balance for Difference-in-Differences Estimators
+Title: Implicit Weights and Covariate Balance for Difference-in-Differences
 Version: 1.0.0
 Authors@R:
     person("Brantly", "Callaway", , "brantly.callaway@uga.edu", role = c("aut", "cre"))
@@ -39,4 +39,4 @@ Suggests:
     rmarkdown
 VignetteBuilder: knitr
 Config/testthat/edition: 3
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

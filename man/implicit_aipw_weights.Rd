@@ -2,7 +2,7 @@
 % Please edit documentation in R/twfeweights_mp.R
 \name{implicit_aipw_weights}
 \alias{implicit_aipw_weights}
-\title{Implicit weights from AIPW or regression adjustment with staggered adoption}
+\title{Implicit weights from AIPW, regression adjustment or IPW with staggered adoption}
 \usage{
 implicit_aipw_weights(
   yname,
@@ -18,6 +18,7 @@ implicit_aipw_weights(
   balance_d_vars_post = TRUE,
   data,
   weightsname = NULL,
+  base_period = "gmin1",
   ...
 )
 }
@@ -41,8 +42,9 @@ through their change from the base period, \eqn{X_t - X_{g-1}}. Default
 \code{NULL}.}
 
 \item{pscore_formula}{One-sided formula for covariates in the propensity
-score model. Defaults to \code{xformula}. Use \code{~1} for regression adjustment;
-use covariates here with \code{xformula = ~1} for inverse probability
+score model. Defaults to \code{xformula}. Use \code{~1} for regression adjustment
+(together with \code{pscore_d_covs_formula = ~1} if \code{d_covs_formula} is
+used); use covariates here with \code{xformula = ~1} for inverse probability
 weighting.}
 
 \item{pscore_d_covs_formula}{One-sided formula for covariate changes in the
@@ -63,7 +65,12 @@ balanced first (with a warning about the rows dropped).}
 \item{weightsname}{Name of the column holding sampling weights, which must
 be constant over time within each unit. Default \code{NULL} (unweighted).}
 
-\item{...}{Not used.}
+\item{base_period}{Base period for each comparison. Only \code{"gmin1"} (the
+period before group \eqn{g} is first treated, the default) is supported;
+the argument mirrors \code{\link[=implicit_twfe_weights]{implicit_twfe_weights()}}.}
+
+\item{...}{Not used. Any arguments passed here are ignored, with a
+warning.}
 }
 \value{
 An object of class \code{decomposed_aipw}: a list with \code{est} (the
@@ -71,7 +78,11 @@ estimate of \eqn{ATT^o}), \code{aipw_gt} (one element per post-treatment
 \eqn{(g,t)} cell with \code{g} and \code{tp} on a 1, 2, ..., T scale, the estimate
 \code{est}, the cell's weight in \eqn{ATT^o} \code{att_weight}, the implicit
 \code{weights}, \code{dy}, \code{D} and the comparison group's effective sample size
-\code{ess}), and the inputs needed by \code{\link[=aipw_cov_bal]{aipw_cov_bal()}}.
+\code{ess}, as returned by \code{\link[=two_period_aipw_weights]{two_period_aipw_weights()}}), and the inputs needed
+by \code{\link[=aipw_cov_bal]{aipw_cov_bal()}}. For a common structure with
+\code{\link[=implicit_twfe_weights]{implicit_twfe_weights()}}, it also has \code{decomposition_est} (equal to
+\code{est}), \code{pt_violations_bias} and \code{decomposition_remainder} (both 0, since
+only post-treatment cells are used).
 }
 \description{
 Estimates the overall average treatment effect on the treated,
@@ -88,9 +99,10 @@ never-treated group in periods \eqn{g-1} and \eqn{t}. The \eqn{ATT(g,t)}
 are then combined into \eqn{ATT^o} with the weights in \code{\link[=attO_weights]{attO_weights()}}.
 Without \code{d_covs_formula}, the results equal \code{\link[did:att_gt]{did::att_gt()}} with the
 never-treated comparison group and the same covariates, aggregated with
-\code{did::aggte(type = "group")}. Regression adjustment
-(\code{pscore_formula = ~1}) is often preferable when groups are small, since
-the propensity score can then be poorly estimated.
+\code{did::aggte(type = "group")}. Regression adjustment (no covariates in
+the propensity score: \code{pscore_formula = ~1} and, if \code{d_covs_formula} is
+used, \code{pscore_d_covs_formula = ~1}) is often preferable when groups are
+small, since the propensity score can then be poorly estimated.
 }
 \examples{
 \dontshow{if (requireNamespace("causaldata", quietly = TRUE)) withAutoprint(\{ # examplesIf}

@@ -4,7 +4,7 @@
 #   feols and did::att_gt(), including sampling weights, region-by-year terms
 #   and the no-covariate case; covariate balance and structure of results.
 # Author: Brant Callaway
-# Last update: 2026-11-24
+# Last update: 2026-11-25
 # Date created: 2024-07-08
 # =============================================================================
 
@@ -394,6 +394,33 @@ test_that("staggered balance tables report the log ratio of sds and extreme frac
   # (previously missing, and reported as 0)
   aipw_cell <- aipw_cov_bal(aipw_wts_castle, covs)$aipw_gt[[1]]$cov_bal_df
   expect_true("weighted_frac_treated_extreme" %in% colnames(aipw_cell))
+})
+
+test_that("implicit_aipw_weights does not warn with its default formulas", {
+  # previously pscore_d_covs_formula defaulted to NULL inside each (g,t)
+  # call, which warned once per cell
+  expect_no_warning(implicit_aipw_weights(
+    yname = "l_homicide", tname = "year", idname = "sid", gname = "G",
+    xformula = ~l_police, pscore_formula = ~1, data = castle
+  ))
+  # an explicit NULL is still ambiguous, so it warns, but only once
+  expect_warning(
+    implicit_aipw_weights(
+      yname = "l_homicide", tname = "year", idname = "sid", gname = "G",
+      xformula = ~l_police, pscore_formula = NULL, data = castle
+    ),
+    "pscore_formula = NULL"
+  )
+})
+
+test_that("unused arguments in ... are reported", {
+  expect_warning(
+    implicit_aipw_weights(
+      yname = "l_homicide", tname = "year", idname = "sid", gname = "G",
+      xformla = ~l_police, pscore_formula = ~1, data = castle
+    ),
+    "Did you mean `xformula`"
+  )
 })
 
 # ---------------------------------------------------------------------------

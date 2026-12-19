@@ -27,8 +27,12 @@ The variance of \code{x} is computed separately for the treated and
 untreated groups, the two are combined as in the usual pooled variance
 (weighting each by its group size minus one), and the square root is
 taken. This differs from Imbens and Rubin (2015), who average the two
-variances with equal weights; weighting by group size is more stable when
-the treated group is small.
+variances with equal weights. Weighting by group size keeps the pooled
+standard deviation defined when a group has a single unit, which is
+common in group-time cells with staggered adoption (e.g., a cohort
+treated in only one state). In that case the single unit's group gets
+zero weight and the result is the other group's standard deviation; an
+equal-weight average would be undefined.
 }
 \examples{
 set.seed(1)
